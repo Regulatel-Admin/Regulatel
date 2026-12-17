@@ -28,6 +28,11 @@
 .se-photo{display:block;width:100%;padding:0;border:0;border-radius:5px;overflow:hidden;background:#eef1f3;aspect-ratio:4/3;cursor:pointer}
 .se-photo img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .3s}
 .se-photo:hover img{transform:scale(1.025)}
+/* Full frame: people stay visible, including heads. */
+.se-photo.se-photo-contain{aspect-ratio:auto}
+.se-photo.se-photo-contain img{height:auto;object-fit:contain;object-position:center center}
+.se-photo.se-photo-contain:hover img{transform:none}
+.se-editorial-cover img[src*="traspaso-presidencia-anacom"]{object-fit:contain;object-position:center center;background:#eef1f3}
 .se-gallery-more{margin-top:20px}
 .se-practical-links{display:flex;flex-wrap:wrap;gap:16px 30px;margin-top:32px;padding-block:22px;border-top:1px solid var(--se-line)}
 .se-practical-links a{font-size:calc(12px * var(--font-scale,1));color:var(--se-muted);font-weight:400}
