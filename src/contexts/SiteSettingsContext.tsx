@@ -404,12 +404,23 @@ export function useSiteSettings() {
   return useContext(SiteSettingsContext);
 }
 
+function mergeHeroCoverUrls(saved: string[] | undefined, defaults: string[]): string[] {
+  if (!saved?.length) return defaults;
+  const extras = defaults.filter((url) => !saved.includes(url));
+  return extras.length ? [...saved, ...extras] : saved;
+}
+
 /** Hero to use on the public home: from API, live preview, or static default. */
 export function useHomeHero(): HomeHeroSetting {
   const { homeHero } = useSiteSettings();
   const { enabled, preview } = useSiteEdit();
   if (enabled && preview.homeHero) return preview.homeHero;
-  if (homeHero) return homeHero;
+  if (homeHero) {
+    return {
+      ...homeHero,
+      coverImageUrls: mergeHeroCoverUrls(homeHero.coverImageUrls, heroInstitucional.coverImageUrls),
+    };
+  }
   return {
     coverImageUrls: heroInstitucional.coverImageUrls,
     badge: heroInstitucional.badge,
