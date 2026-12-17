@@ -1,5 +1,6 @@
 /** Generado por scripts/copy-galeria-images.mjs - no editar a mano. Ejecuta el script para rellenar desde las carpetas de fotos. */
 export const galeriaImages: Record<string, string[]> = {
+  "29-asamblea-plenaria-regulatel-2026": ["01.jpg"],
   "asamblea-plenaria-12122025": [
     "01.jpg",
     "02.jpg",
