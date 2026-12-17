@@ -66,15 +66,18 @@ export default function HomeHeroInstitucional({
       <div className="absolute inset-0" style={{ background: HERO_BG_FALLBACK }}>
         {hasImages && (
           <>
-            {coverImageUrls.map((url, i) => (
+            {coverImageUrls.map((url, i) => {
+              const showFullFrame = url.includes("traspaso-presidencia-anacom");
+              return (
               <img
                 key={url}
                 src={url}
                 alt=""
-                className="absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-in-out"
+                className={`absolute inset-0 h-full w-full transition-opacity duration-1000 ease-in-out ${showFullFrame ? "object-contain" : "object-cover"}`}
                 style={{
-                  objectPosition: "center 40%",
+                  objectPosition: showFullFrame ? "center center" : "center 40%",
                   filter: HERO_IMAGE_FILTER,
+                  backgroundColor: showFullFrame ? HERO_BG_FALLBACK : undefined,
                   opacity: i === currentIndex ? 1 : 0,
                   zIndex: i === currentIndex ? 1 : 0,
                 }}
@@ -85,7 +88,8 @@ export default function HomeHeroInstitucional({
                   e.currentTarget.style.display = "none";
                 }}
               />
-            ))}
+              );
+            })}
 
             {/* Overlay: más protección izquierda para el texto, se desvanece hacia la derecha */}
             <div

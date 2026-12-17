@@ -206,6 +206,7 @@ export const heroInstitucional = {
     "/6a.jpg",
     "/7a.jpg",
     "/8a.jpg",
+    "/eventos/29-asamblea-plenaria-2026/traspaso-presidencia-anacom.jpg",
   ] as string[],
   badge: "Presidencia 2026",
   title: "Cooperación regulatoria para una transformación digital",

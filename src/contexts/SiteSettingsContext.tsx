@@ -404,14 +404,27 @@ export function useSiteSettings() {
   return useContext(SiteSettingsContext);
 }
 
+const TRASPASO_HERO_URL = "/eventos/29-asamblea-plenaria-2026/traspaso-presidencia-anacom.jpg";
+
+/** Keeps the Lisbon handover photo in the slideshow even when the CMS list was saved earlier. */
+function withTraspasoSlide(urls: string[] | undefined): string[] {
+  const list = (urls ?? []).filter((url) => url.trim().length > 0);
+  if (list.some((url) => url.includes("traspaso-presidencia-anacom"))) return list;
+  return [...list, TRASPASO_HERO_URL];
+}
+
 /** Hero to use on the public home: from API, live preview, or static default. */
 export function useHomeHero(): HomeHeroSetting {
   const { homeHero } = useSiteSettings();
   const { enabled, preview } = useSiteEdit();
-  if (enabled && preview.homeHero) return preview.homeHero;
-  if (homeHero) return homeHero;
+  if (enabled && preview.homeHero) {
+    return { ...preview.homeHero, coverImageUrls: withTraspasoSlide(preview.homeHero.coverImageUrls) };
+  }
+  if (homeHero) {
+    return { ...homeHero, coverImageUrls: withTraspasoSlide(homeHero.coverImageUrls) };
+  }
   return {
-    coverImageUrls: heroInstitucional.coverImageUrls,
+    coverImageUrls: withTraspasoSlide(heroInstitucional.coverImageUrls),
     badge: heroInstitucional.badge,
     title: heroInstitucional.title,
     titleHighlight: heroInstitucional.titleHighlight,
