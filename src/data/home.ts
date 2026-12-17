@@ -196,7 +196,7 @@ export const heroClean = {
 
 /** Hero institucional/editorial: slideshow de imágenes o composición SVG + badge + título + 2 CTAs */
 export const heroInstitucional = {
-  /** Varias URLs = slideshow; imágenes en public/ (orden: 1a → 8a) */
+  /** Varias URLs = slideshow; imágenes en public/ (orden: 1a → 9a) */
   coverImageUrls: [
     "/1a.jpg",
     "/2a.jpg",
@@ -206,6 +206,7 @@ export const heroInstitucional = {
     "/6a.jpg",
     "/7a.jpg",
     "/8a.jpg",
+    "/9a.jpg",
   ] as string[],
   badge: "Presidencia 2026",
   title: "Cooperación regulatoria para una transformación digital",
