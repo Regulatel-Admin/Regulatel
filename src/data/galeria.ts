@@ -20,6 +20,12 @@ export interface AlbumGaleria {
 
 const albumesBase: Omit<AlbumGaleria, "images">[] = [
   {
+    slug: "29-asamblea-plenaria-regulatel-2026",
+    title: "29ª Asamblea Plenaria REGULATEL — Lisboa 2026",
+    date: "16–17 de diciembre de 2026",
+    folder: "29-asamblea-plenaria-regulatel-2026",
+  },
+  {
     slug: "asamblea-plenaria-12122025",
     title: "Asamblea Plenaria de REGULATEL 12/12/2025",
     date: "12 de diciembre de 2025",
