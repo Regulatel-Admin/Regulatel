@@ -66,8 +66,15 @@ export default function AdminSlideshowField({
             className="overflow-hidden rounded-xl border bg-white"
             style={{ borderColor: "rgba(22,61,89,0.12)" }}
           >
-            <div className="relative aspect-[16/10] bg-[rgba(22,61,89,0.04)]">
-              <img src={url} alt="" className="h-full w-full object-cover" />
+            <div
+              className="relative aspect-[16/10] bg-[rgba(22,61,89,0.04)]"
+              style={url.includes("traspaso-presidencia-anacom") ? { backgroundColor: "#163D59" } : undefined}
+            >
+              <img
+                src={url}
+                alt=""
+                className={`h-full w-full ${url.includes("traspaso-presidencia-anacom") ? "object-contain" : "object-cover"}`}
+              />
               <span
                 className="absolute left-2 top-2 rounded-md bg-black/55 px-1.5 py-0.5 text-[10px] font-bold text-white"
               >

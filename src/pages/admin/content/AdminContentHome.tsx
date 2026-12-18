@@ -1,13 +1,13 @@
 /**
  * Admin: Portada — texto, botones y fotos del hero.
  */
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import AdminPreviewPanel from "@/components/admin/AdminPreviewPanel";
 import AdminSlideshowField from "@/components/admin/AdminSlideshowField";
 import HomeHeroInstitucional from "@/components/home/HomeHeroInstitucional";
 import type { HomeHeroSetting } from "@/types/siteSettings";
-import { heroInstitucional } from "@/data/home";
+import { coverUrlsForSave, heroInstitucional, isTraspasoHeroUrl, withTraspasoSlide } from "@/data/home";
 import { api } from "@/lib/api";
 import { ArrowRight, Save } from "lucide-react";
 
@@ -24,8 +24,14 @@ const defaultHero: HomeHeroSetting = {
 const fieldClass = "w-full rounded-lg border bg-white px-3 py-2.5 text-sm outline-none focus:border-[var(--regu-blue)]";
 const fieldStyle = { borderColor: "rgba(22,61,89,0.14)", color: "var(--regu-navy)" } as const;
 
+function storedCoverUrls(urls: string[] | undefined): string[] {
+  const list = (urls ?? heroInstitucional.coverImageUrls).filter((url) => !isTraspasoHeroUrl(url));
+  return list.length > 0 ? list : [];
+}
+
 export default function AdminContentHome() {
   const [hero, setHero] = useState<HomeHeroSetting>(defaultHero);
+  const storedCovers = useRef<string[]>(storedCoverUrls(heroInstitucional.coverImageUrls));
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "ok" | "err"; text: string } | null>(null);
@@ -50,10 +56,12 @@ export default function AdminContentHome() {
               ? (rawHero as HomeHeroSetting)
               : null;
         if (heroObj) {
+          const savedCovers = Array.isArray(heroObj.coverImageUrls)
+            ? heroObj.coverImageUrls
+            : storedCoverUrls(defaultHero.coverImageUrls);
+          storedCovers.current = savedCovers;
           setHero({
-            coverImageUrls: Array.isArray(heroObj.coverImageUrls)
-              ? heroObj.coverImageUrls
-              : defaultHero.coverImageUrls,
+            coverImageUrls: withTraspasoSlide(savedCovers),
             badge: typeof heroObj.badge === "string" ? heroObj.badge : defaultHero.badge,
             title: typeof heroObj.title === "string" ? heroObj.title : defaultHero.title,
             titleHighlight:
@@ -82,7 +90,9 @@ export default function AdminContentHome() {
 
   const saveHero = async () => {
     setSaving(true);
-    const res = await api.settings.set("home_hero", hero);
+    const coverImageUrls = coverUrlsForSave(hero.coverImageUrls, storedCovers.current);
+    const res = await api.settings.set("home_hero", { ...hero, coverImageUrls });
+    if (res.ok) storedCovers.current = coverImageUrls;
     setSaving(false);
     if (res.ok) {
       setMessage({ type: "ok", text: "Portada guardada." });
@@ -281,6 +291,11 @@ export default function AdminContentHome() {
         <section className="rounded-2xl border bg-white p-5 shadow-sm" style={{ borderColor: "rgba(22,61,89,0.08)" }}>
           <AdminSlideshowField
             urls={hero.coverImageUrls}
+            help={
+              storedCovers.current.some(isTraspasoHeroUrl)
+                ? undefined
+                : "La foto del traspaso aparece para que puedas ordenarla. No entra en la base hasta que cambies su lugar y pulses Guardar portada."
+            }
             onChange={(coverImageUrls) => setHero((current) => ({ ...current, coverImageUrls }))}
           />
         </section>

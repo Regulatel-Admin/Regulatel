@@ -31,7 +31,7 @@ import {
   sortRevistaEditions,
   type RevistaEdition,
 } from "@/data/revistaDigital";
-import { heroInstitucional, quickLinks, featuredCarouselItems } from "@/data/home";
+import { coverUrlsForSave, heroInstitucional, isTraspasoHeroUrl, quickLinks, featuredCarouselItems, withTraspasoSlide } from "@/data/home";
 import { toDateInputValue } from "@/lib/carouselDate";
 import type { HomeHeroSetting, QuickLinkSettingItem, FeaturedCarouselItemSetting } from "@/types/siteSettings";
 import { HomeAvisoForm } from "@/components/site-edit/HomeAvisoForm";
@@ -625,12 +625,18 @@ function BoletinForm({ slug }: { slug?: string }) {
   );
 }
 
+function rawStoredCovers(urls: string[] | undefined): string[] {
+  if (urls && urls.length > 0) return urls.slice();
+  return heroInstitucional.coverImageUrls.filter((url) => !isTraspasoHeroUrl(url));
+}
+
 function HeroForm() {
   const { homeHero, refetch } = useSiteSettings();
   const recordSettings = useRecordSettingsChange();
   const { clearPreview, preview } = useSiteEdit();
-  const initial: HomeHeroSetting = preview.homeHero ?? {
-    coverImageUrls: homeHero?.coverImageUrls?.slice() ?? heroInstitucional.coverImageUrls.slice(),
+  const storedCovers = rawStoredCovers(homeHero?.coverImageUrls);
+  const storedHero: HomeHeroSetting = {
+    coverImageUrls: storedCovers,
     badge: homeHero?.badge ?? heroInstitucional.badge,
     title: homeHero?.title ?? heroInstitucional.title,
     titleHighlight: homeHero?.titleHighlight ?? heroInstitucional.titleHighlight,
@@ -638,6 +644,11 @@ function HeroForm() {
     primaryCta: { ...(homeHero?.primaryCta ?? heroInstitucional.primaryCta) },
     secondaryCta: { ...(homeHero?.secondaryCta ?? heroInstitucional.secondaryCta) },
   };
+  const initial: HomeHeroSetting = preview.homeHero ?? {
+    ...storedHero,
+    coverImageUrls: withTraspasoSlide(storedCovers),
+  };
+  const storedHeroRef = useRef(storedHero);
   const { value: hero, setValue: setHero } = useDraftHistory(initial);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -647,13 +658,18 @@ function HeroForm() {
   const save = async () => {
     setSaving(true);
     setError(null);
-    const res = await api.settings.set("home_hero", hero);
+    const payload: HomeHeroSetting = {
+      ...hero,
+      coverImageUrls: coverUrlsForSave(hero.coverImageUrls, storedHeroRef.current.coverImageUrls),
+    };
+    const res = await api.settings.set("home_hero", payload);
     setSaving(false);
     if (!res.ok) {
       setError(res.error ?? "No se pudo publicar.");
       return;
     }
-    recordSettings("home_hero", initial, hero);
+    recordSettings("home_hero", storedHeroRef.current, payload);
+    storedHeroRef.current = payload;
     notifyCmsSaved("home_hero");
     await refetch();
     captureBaseline();

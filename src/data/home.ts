@@ -194,11 +194,41 @@ export const heroClean = {
   secondaryCta: { label: "VER PRÓXIMOS EVENTOS", href: "/eventos" },
 };
 
+/** Foto del traspaso de presidencia. Se muestra en el carrusel aunque la base aún no la tenga. */
+export const TRASPASO_HERO_URL = "/eventos/29-asamblea-plenaria-2026/traspaso-presidencia-anacom.jpg";
+
+export function isTraspasoHeroUrl(url: string): boolean {
+  return url.includes("traspaso-presidencia-anacom");
+}
+
+/**
+ * Pone la foto del traspaso al frente solo si la lista guardada no la incluye.
+ * Si ya está, respeta el orden guardado para poder moverla a mano.
+ */
+export function withTraspasoSlide(urls: string[] | undefined): string[] {
+  const list = (urls ?? []).map((url) => url.trim()).filter((url) => url.length > 0);
+  if (list.some(isTraspasoHeroUrl)) return list;
+  return [TRASPASO_HERO_URL, ...list];
+}
+
+/**
+ * Al guardar, no escribe la foto del traspaso si nadie cambió el orden:
+ * sigue saliendo por código y la base queda como estaba.
+ */
+export function coverUrlsForSave(displayed: string[], stored: string[]): string[] {
+  const storedList = stored.map((url) => url.trim()).filter((url) => url.length > 0);
+  const virtual = withTraspasoSlide(storedList);
+  const unchanged =
+    displayed.length === virtual.length && displayed.every((url, index) => url === virtual[index]);
+  if (unchanged && !storedList.some(isTraspasoHeroUrl)) return storedList;
+  return displayed;
+}
+
 /** Hero institucional/editorial: slideshow de imágenes o composición SVG + badge + título + 2 CTAs */
 export const heroInstitucional = {
   /** Varias URLs = slideshow; imágenes en public/ (la del traspaso abre el carrusel) */
   coverImageUrls: [
-    "/eventos/29-asamblea-plenaria-2026/traspaso-presidencia-anacom.jpg",
+    TRASPASO_HERO_URL,
     "/1a.jpg",
     "/2a.jpg",
     "/3a.jpg",

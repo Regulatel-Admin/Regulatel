@@ -12,7 +12,7 @@ import type {
   FeaturedCarouselItemSetting,
   GalleryAlbumSetting,
 } from "@/types/siteSettings";
-import { heroInstitucional, quickLinks, featuredCarouselItems } from "@/data/home";
+import { heroInstitucional, quickLinks, featuredCarouselItems, withTraspasoSlide } from "@/data/home";
 import type { AlbumGaleria } from "@/data/galeria";
 import { albumesGaleria } from "@/data/galeria";
 import type { Authority } from "@/data/authorities";
@@ -402,16 +402,6 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
 
 export function useSiteSettings() {
   return useContext(SiteSettingsContext);
-}
-
-const TRASPASO_HERO_URL = "/eventos/29-asamblea-plenaria-2026/traspaso-presidencia-anacom.jpg";
-
-/** Keeps the Lisbon handover photo first, even when the CMS list was saved with it later. */
-function withTraspasoSlide(urls: string[] | undefined): string[] {
-  const rest = (urls ?? []).filter(
-    (url) => url.trim().length > 0 && !url.includes("traspaso-presidencia-anacom"),
-  );
-  return [TRASPASO_HERO_URL, ...rest];
 }
 
 /** Hero to use on the public home: from API, live preview, or static default. */
