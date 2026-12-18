@@ -68,26 +68,41 @@ export default function HomeHeroInstitucional({
           <>
             {coverImageUrls.map((url, i) => {
               const showFullFrame = url.includes("traspaso-presidencia-anacom");
+              const visible = i === currentIndex;
               return (
-              <img
-                key={url}
-                src={url}
-                alt=""
-                className={`absolute inset-0 h-full w-full transition-opacity duration-1000 ease-in-out ${showFullFrame ? "object-contain" : "object-cover"}`}
-                style={{
-                  objectPosition: showFullFrame ? "center center" : "center 40%",
-                  filter: HERO_IMAGE_FILTER,
-                  backgroundColor: showFullFrame ? HERO_BG_FALLBACK : undefined,
-                  opacity: i === currentIndex ? 1 : 0,
-                  zIndex: i === currentIndex ? 1 : 0,
-                }}
-                loading={i === 0 ? "eager" : "lazy"}
-                onLoad={() => setLoadedCount((c) => c + 1)}
-                onError={(e) => {
-                  setLoadedCount((c) => c + 1);
-                  e.currentTarget.style.display = "none";
-                }}
-              />
+                <div
+                  key={url}
+                  className="absolute inset-0 overflow-hidden transition-opacity duration-1000 ease-in-out"
+                  style={{ opacity: visible ? 1 : 0, zIndex: visible ? 1 : 0 }}
+                >
+                  {showFullFrame && (
+                    <img
+                      src={url}
+                      alt=""
+                      aria-hidden
+                      className="absolute inset-0 h-full w-full object-cover"
+                      style={{
+                        filter: "blur(42px) brightness(0.55) saturate(0.85)",
+                        transform: "scale(1.18)",
+                      }}
+                    />
+                  )}
+                  <img
+                    src={url}
+                    alt=""
+                    className={`absolute inset-0 h-full w-full ${showFullFrame ? "object-contain" : "object-cover"}`}
+                    style={{
+                      objectPosition: showFullFrame ? "center center" : "center 40%",
+                      filter: HERO_IMAGE_FILTER,
+                    }}
+                    loading={i === 0 ? "eager" : "lazy"}
+                    onLoad={() => setLoadedCount((c) => c + 1)}
+                    onError={(e) => {
+                      setLoadedCount((c) => c + 1);
+                      e.currentTarget.style.display = "none";
+                    }}
+                  />
+                </div>
               );
             })}
 
