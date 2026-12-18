@@ -196,8 +196,9 @@ export const heroClean = {
 
 /** Hero institucional/editorial: slideshow de imágenes o composición SVG + badge + título + 2 CTAs */
 export const heroInstitucional = {
-  /** Varias URLs = slideshow; imágenes en public/ (orden: 1a → 8a) */
+  /** Varias URLs = slideshow; imágenes en public/ (la del traspaso abre el carrusel) */
   coverImageUrls: [
+    "/eventos/29-asamblea-plenaria-2026/traspaso-presidencia-anacom.jpg",
     "/1a.jpg",
     "/2a.jpg",
     "/3a.jpg",
@@ -206,7 +207,6 @@ export const heroInstitucional = {
     "/6a.jpg",
     "/7a.jpg",
     "/8a.jpg",
-    "/eventos/29-asamblea-plenaria-2026/traspaso-presidencia-anacom.jpg",
   ] as string[],
   badge: "Presidencia 2026",
   title: "Cooperación regulatoria para una transformación digital",
